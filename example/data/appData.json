@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "id": 1,
+      "title": "match-me"
+    },
+    {
+      "id": 2,
+      "title": "info-screen"
+    },
+    {
+      "id": 3,
+      "title": "web-game"
+    }
+  ],
+  "tasks": [
+    {
+      "id": 6,
+      "projectId": 2,
+      "title": "Refactor",
+      "done": false
+    },
+    {
+      "id": 8,
+      "projectId": 3,
+      "title": "Submit",
+      "done": false
+    }
+  ],
+  "nextProjectId": 4,
+  "nextTaskId": 9
+}

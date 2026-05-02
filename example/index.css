@@ -1,0 +1,164 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-bg: darkslategrey;
+  --color-card: black;
+  --color-text: white;
+  --color-primary: lightgoldenrodyellow;
+  --color-primary-emphasis: orange;
+  --color-list-item: rgb(50, 50, 50);
+  --color-danger: red;
+  --color-danger-hover: lightcoral;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background-color: var(--color-bg);
+}
+
+#root {
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+input:focus {
+  outline: 2px solid var(--color-primary-emphasis);
+}
+
+.button {
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  padding: 10px;
+  transition: background-color 0.2s ease;
+}
+
+.button:hover {
+  background-color: var(--color-primary-emphasis);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-card);
+  color: var(--color-text);
+  width: min(600px, 90%);
+  margin: 0 auto;
+  padding: 20px;
+  border-radius: 10px;
+  min-height: 80vh;
+}
+
+.home__title,
+.project__title,
+.not-found__title {
+  width: 100%;
+  padding: 30px;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  text-align: center;
+}
+
+.home__button-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.home__button {
+  background-color: var(--color-primary);
+  font-size: 2rem;
+  min-width: 120px;
+}
+
+.project__content-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.project__input {
+  border-radius: 20px;
+  border: none;
+  padding: 10px;
+  font-size: 1.2rem;
+  min-width: 80%;
+}
+
+.project__form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.project__button-delete {
+  background-color: var(--color-danger);
+  color: var(--color-text);
+  border-radius: 50%;
+  font-size: 1rem;
+  width: 25px;
+  padding: 0;
+  height: 25px;
+}
+
+.project__button-delete:hover {
+  background-color: var(--color-danger-hover);
+}
+
+.project__button-add {
+  background-color: var(--color-primary);
+  color: black;
+  font-size: 1.2rem;
+  flex: 1;
+  border-radius: 20px;
+}
+
+.project__task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 1.2rem;
+  list-style-type: none;
+}
+
+.project__task-item {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-list-item);
+  border-radius: 20px;
+  padding: 10px;
+}
+
+.project__task-done {
+  text-decoration: line-through;
+}
+
+.not-found {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 500px) {
+  .project__form {
+    flex-direction: column;
+  }
+
+  .project__input {
+    width: 100%;
+  }
+
+  .project__button-add {
+    width: 100%;
+  }
+}
