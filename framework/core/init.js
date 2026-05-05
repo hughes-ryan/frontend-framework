@@ -1,23 +1,28 @@
-import { mount } from "./mount.js";
-import { setRenderContext, rerender } from "./render.js";
+import {mount} from "./mount.js";
+import {setRenderContext, rerender, delegatedHandlersMap} from "./render.js";
 
 export function init(App, rootElement) {
-  setRenderContext(App, rootElement);
-  mount(App(), rootElement);
-  window.addEventListener("popstate", () => rerender());
+    setRenderContext(App, rootElement);
+    mount(App(), rootElement);
+    globalThis.addEventListener("popstate", () => rerender());
 
-  const eventTypes = ["click", "input", "change", "submit"];
-  for (const eventType of eventTypes) {
-    rootElement.addEventListener(eventType, (e) => {
-      const type = e.type;
-      let el = e.target;
-      while (el) {
-        if (el.__handler && el.__handler[type]) {
-          el.__handler[type](e);
-          return;
-        }
-        el = el.parentElement;
-      }
-    });
-  }
+    const eventTypes = ["click", "input", "change", "submit"];
+    for (const eventType of eventTypes) {
+        rootElement.addEventListener(eventType, (e) => {
+            let element = e.target;
+            while (element && element !== rootElement) {
+                if (delegatedHandlersMap.has(element)){
+                    const handlers = delegatedHandlersMap.get(element);
+                    if (handlers[eventType]) {
+                        const {handler, options} = handlers[eventType];
+                        if (options.preventDefault) e.preventDefault();
+                        if (options.stopPropagation) e.stopPropagation();
+                        handler(e);
+                        return;
+                    }
+                }
+                element = element.parentElement;
+                }
+        });
+    }
 }
