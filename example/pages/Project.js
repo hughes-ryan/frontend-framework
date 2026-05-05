@@ -65,6 +65,7 @@ export function Project({id}) {
                                         ),
                                     }));
                                 },
+                                delegate: true
                             },
                             createElement(
                                 "span",
@@ -88,6 +89,7 @@ export function Project({id}) {
                                             console.error(err);
                                         }
                                     },
+                                    delegate: true
                                 },
                                 "X",
                             ),
@@ -115,8 +117,9 @@ export function Project({id}) {
                         }
                     },
                     onSubmitOptions: {
-                        preventDefault: true
-                    }
+                        preventDefault: true,
+                    },
+                    delegate: true
                 },
                 createElement(
                     "input",
