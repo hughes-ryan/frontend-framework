@@ -1,5 +1,5 @@
 import { renderElement } from "./render.js";
 
-function mount(vNode, rootElement) {
+export function mount(vNode, rootElement) {
   rootElement.appendChild(renderElement(vNode));
 }

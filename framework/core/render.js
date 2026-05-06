@@ -2,7 +2,7 @@ import { mount } from "./mount.js";
 let savedApp = null;
 let savedRoot = null;
 
-function setRenderContext(app, root) {
+export function setRenderContext(app, root) {
   savedApp = app;
   savedRoot = root;
 }
