@@ -12,7 +12,7 @@ export function rerender() {
   mount(savedApp(), savedRoot);
 }
 
-function renderElement(vNode) {
+export function renderElement(vNode) {
   if (vNode === null || vNode === undefined || typeof vNode === "boolean")
     return;
   if (typeof vNode === "string") return document.createTextNode(vNode);
