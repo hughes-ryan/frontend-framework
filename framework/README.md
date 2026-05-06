@@ -192,13 +192,19 @@ const element = createElement(
 
 #### Rendering
 
-Virtual nodes are converted into real DOM elements through the rendering system
+Virtual nodes are converted into real DOM elements through the rendering system.
+The rendering system:
 
-- `renderElement(vNode)` converts a virtual node and nested nodes (if any) into DOM elements
-- `mount(vNode, rootElement)` attaches the rendered node and nested nodes (if any) to the DOM
-- `rerender()` clears and rebuilds the UI
+- converts virtual nodes into DOM elements
+- Recursively renders nested children
+- attaches rendered nodes to the application root
+- rebuilds the UIs during rerenders
 
-`renderElement(vNode)` supports multiple virutal node types:
+`rerender()` clears and rebuilds the UI.
+
+Rerenders occur automatically when application state or routes change.
+
+The rendering system supports multiple virutal node types:
 
 - strings and numbers are rendered as text nodes
 - `null`, `undefined` and boolean values are ignored
