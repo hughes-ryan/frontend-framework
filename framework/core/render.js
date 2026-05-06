@@ -3,7 +3,7 @@ import { mount } from "./mount.js";
 let savedApp = null;
 let savedRoot = null;
 
-export function setRenderContext(app, root) {
+function setRenderContext(app, root) {
   savedApp = app;
   savedRoot = root;
 }
@@ -13,7 +13,7 @@ export function rerender() {
   mount(savedApp(), savedRoot);
 }
 
-export function renderElement(vNode) {
+function renderElement(vNode) {
   if (vNode === null || vNode === undefined || typeof vNode === "boolean")
     return;
   if (typeof vNode === "string") {
