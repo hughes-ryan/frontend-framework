@@ -434,6 +434,20 @@ function Counter() {
 }
 ```
 
+### Split Large UI Trees into Components
+
+Use reusable component functions to organize complex structure. This could help reduce the visual complexity of reading through a large object with many nested objects
+
+```js
+const parent = createElement(
+  "div",
+  {},
+  HeaderComponent(),
+  BodyComponent(),
+  FooterComponent(),
+);
+```
+
 ### Use Functional State Updates When Depending on Previous State
 
 When new state depends on previous state, use functional updates.
