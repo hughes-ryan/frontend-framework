@@ -1,6 +1,19 @@
 export const defaultDataState = {
-  projects: [],
+  projects: [
+    {
+      id: 1,
+      title: "match-me",
+    },
+    {
+      id: 2,
+      title: "web game",
+    },
+    {
+      id: 3,
+      title: "infoscreen",
+    },
+  ],
   tasks: [],
-  nextProjectId: 1,
+  nextProjectId: 4,
   nextTaskId: 1,
 };

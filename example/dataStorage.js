@@ -1,10 +1,12 @@
 import fs from "fs/promises";
+import { defaultDataState } from "./state/defaultDataState.js";
 
 export async function loadData() {
   try {
     const data = await fs.readFile("./example/data/appData.json", "utf-8");
-    return JSON.parse(data);
+    return { ...defaultDataState, ...JSON.parse(data) };
   } catch (err) {
+    if (err.code === "ENOENT") return defaultDataState;
     throw new Error("Failed to read file: " + err.message);
   }
 }
