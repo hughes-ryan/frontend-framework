@@ -84,7 +84,6 @@ const server = http.createServer(async (req, res) => {
     if (url.startsWith("/framework")) {
         const filePath = "." + url;
         const file = await fs.readFile(filePath);
-        //TODO unreseloved writeHead method
         res.writeHead(200, {"Content-Type": getContentType(filePath)});
         return res.end(file);
     }
