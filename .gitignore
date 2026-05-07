@@ -1,2 +1,5 @@
 ## Intellij files
 .idea
+
+## Example data
+example/data/appData.json
