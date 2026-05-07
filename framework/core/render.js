@@ -6,23 +6,24 @@ let savedRoot = null;
 export function setRenderContext(app, root) {
     savedApp = app;
     savedRoot = root;
+    initLazyObserver();
 }
 
 export function rerender() {
+    if (lazyObserver) {
+        lazyObserver.disconnect();
+    }
     savedRoot.innerHTML = "";
     mount(savedApp(), savedRoot);
+    initLazyObserver();
 }
 
 export function renderElement(vNode) {
-
-    //TODO why does updating a todo item in project.js refresh all the other items in the list?
-    // Some way of rerendering a specific component rather than the whole page (eg. Project.js on task change)
-
     if (vNode === null || vNode === undefined || typeof vNode === "boolean") return;
     if (typeof vNode === "string" || typeof vNode === "number") return document.createTextNode(String(vNode));
     if (typeof vNode.tag !== "string") return console.warn("Invalid vNode: missing or invalid 'tag' property", vNode);
 
-    const { tag, props, children } = vNode;
+    const {tag, props, children} = vNode;
 
     if (props?.lazy === true) return createLazyPlaceholder(vNode);
     if (props.lazy !== undefined && typeof props.lazy !== "boolean") console.warn(`Invalid lazy: expected boolean, got ${typeof props.lazy}`);
@@ -59,6 +60,7 @@ function renderChildren(element, children) {
 
 // WeakMap to associate handlers with elements without polluting the DOM (Prevents memory leaks and automatically removes unreferenced keys)
 export const delegatedHandlersMap = new WeakMap();
+
 function attachEventListener(element, props, key, value) {
     const eventType = key.substring(2).toLowerCase();
     const optionsKey = `${key}Options`
@@ -98,22 +100,12 @@ function createLazyPlaceholder(vNode) {
     // creates and observes a DOM element that contains reference to the original vNode (for rendering)
     const domNode = document.createElement(vNode.tag);
     domNode.__vNode = {...vNode, props: {...vNode.props, lazy: false}};
-    domNode.style = "opacity:0"
+    domNode.style.opacity = "0"
 
-    // initialise observer on given root container
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                // renders the element using the vNode reference
-                entry.target.replaceWith(renderElement(entry.target.__vNode));
-                // stop observing once rendered (cleanup)
-                observer.unobserve(entry.target);
-            }
-        });
-    });
-    observer.observe(domNode);
+    // observer the "lazy" node
+    lazyObserver.observe(domNode);
 
-    // observes "lazy" children of observed node
+    // observes "lazy" children of the observed node
     if (vNode.children) {
         for (const child of vNode.children) {
             const childDomNode = renderElement(child);
@@ -121,4 +113,24 @@ function createLazyPlaceholder(vNode) {
         }
     }
     return domNode;
+}
+
+// create IntersectionObserver instance
+let lazyObserver = null;
+function initLazyObserver() {
+    if (lazyObserver) return;
+    lazyObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                // renders the element using the vNode reference
+                entry.target.replaceWith(renderElement(entry.target.__vNode));
+                // stop observing once rendered (cleanup)
+                lazyObserver.unobserve(entry.target);
+            }
+        });
+    }, {
+        root: null, //viewport default
+        rootMargin: "0px",
+        threshold: 0.01
+    });
 }

@@ -65,8 +65,7 @@ export function Project({id}) {
                                         ),
                                     }));
                                 },
-                                delegate: true,
-                                lazy: true
+                                delegate: true
                             },
                             createElement(
                                 "span",
