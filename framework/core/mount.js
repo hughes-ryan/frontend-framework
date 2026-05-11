@@ -13,11 +13,6 @@ import { renderElement } from "./render.js";
  */
 
 /**
- * Root render function.
- * @typedef {() => VNode | string | number | null | undefined} AppRenderer
- */
-
-/**
  * Mounts a rendered vnode into a root DOM element.
  * @param {VNode | string | number | null | undefined} vNode - Virtual node to render.
  * @param {HTMLElement} rootElement - DOM element to append the rendered node into.

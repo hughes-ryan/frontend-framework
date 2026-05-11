@@ -3,6 +3,11 @@ let savedApp = null;
 let savedRoot = null;
 
 /**
+ * Root render function.
+ * @typedef {() => VNode | string | number | null | undefined} AppRenderer
+ */
+
+/**
  * Stores the app render function and root element for future rerenders.
  * @param {AppRenderer} app - Root render function.
  * @param {HTMLElement} root - Root DOM element.
