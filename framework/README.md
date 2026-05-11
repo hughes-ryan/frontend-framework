@@ -153,6 +153,9 @@ Use `init(App, rootElement)` to start the application.
 init(App, document.getElementById("root"));
 ```
 
+> `init()` also takes a third optional parameter `options` . This allows users to define routes and routing behaviour.<br>
+> An example can be found in the [Route-based Rendering](#route-based-rendering) section
+
 During initialization, the framework:
 
 - stores the application render context
@@ -281,13 +284,28 @@ navigate("/about");
 Applications can render different UI based on `window.location.pathname`.
 
 ```js
+import { resolveRoute } from "../framework/index.js";
+import { Home } from "./pages/Home.js";
+import { Project } from "./pages/Project.js";
+import { NotFound } from "./pages/NotFound.js";
+
+const rootElement = document.getElementById("root");
+
+// resolvePath renders the current route based on globalThis.location.pathname.
 function App() {
-  const path = window.location.pathname;
-  if (path === "/about") {
-    return createElement("h1", {}, "About Page");
-  }
-  return createElement("h1", {}, "Home Page");
+  return resolveRoute();
 }
+
+// init() take routes in it's options
+init(App, rootElement, {
+  routes: {
+    "/": Home,
+    "/project/:id": Project
+  },
+  routesOptions: {
+    notFoundComponent: NotFound
+  }
+});
 ```
 
 #### Browser Navigation Support
@@ -398,6 +416,7 @@ These utilities simplify communication with remote APIs and allow applications t
 
 ### Performance Optimization
 
+#### Debounce
 The framework includes a `debounce(fn, delay)` utility to improve performance during high-frequency events.
 Debouncing delays function execution until a specified period has passed without additional calls.
 This is useful for:
@@ -407,7 +426,7 @@ This is useful for:
 - scroll handlers
 - API requests trigger by user input
 
-#### Example
+##### Example
 
 ```js
 const handleSearch = debounce((e) => {
@@ -420,6 +439,22 @@ const element = createElement("input", {
 ```
 
 In this example, the handler only executes after the user stops typing for 300ms, reducing unnecessary function executions during rapid fire events.
+
+#### Lazy Rendering
+As part of the createElement function, if `lazy` is passed as a prop and set to `true`, the component will be rendered lazily.<br>
+This is done using an IntersectionObserver that watches for lazy components.<br>
+Once a component enters the viewport, the component will then be rendered rather than the moment the page is opened.
+
+##### Example
+```js
+const element = createElement(
+  "li",
+  { lazy: true },
+  "Dropdown Option",
+);
+```
+Lazy rendering is useful when you have a lot of components that are not initially visible on the page. Such as a dropdown with a lot of options.<br>
+This helps reduce loading times and bandwidth for the page as only the initial required elements are rendered.
 
 ## Best Practices
 
@@ -491,7 +526,9 @@ The repository includes an example application in the `example/` directory demon
 
 Run the example project with a local development server to explore the framework features in practice.
 
-## Contributors
+## JSDoc Annotation
+All functions that the user will interact with have been annotated with JSDocs. When hovering over the function name in your IDE, you will see a description of the function's usage and its required parameters.
 
-- Bacon Chan
-- Ryan Hughes
+## Contributors
+- [Bacon Chan](https://github.com/chanbacon)<br>
+- [Ryan Hughes](https://github.com/hughes-ryan)
