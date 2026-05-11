@@ -2,12 +2,27 @@ import { mount } from "./mount.js";
 let savedApp = null;
 let savedRoot = null;
 
+/**
+ * Root render function.
+ * @typedef {() => VNode | string | number | null | undefined} AppRenderer
+ */
+
+/**
+ * Stores the app render function and root element for future rerenders.
+ * @param {AppRenderer} app - Root render function.
+ * @param {HTMLElement} root - Root DOM element.
+ * @returns {void}
+ */
 export function setRenderContext(app, root) {
     savedApp = app;
     savedRoot = root;
     initLazyObserver();
 }
 
+/**
+ * Re-renders the application into the saved root element.
+ * @returns {void}
+ */
 export function rerender() {
     if (lazyObserver) {
         lazyObserver.disconnect();
@@ -17,15 +32,26 @@ export function rerender() {
     initLazyObserver();
 }
 
+/**
+ * Converts a vnode into a real DOM node.
+ * @param {VNode | VNodeChild} vNode - Virtual node or primitive renderable value.
+ * @returns {Node | null} A DOM node, or `undefined` for nullish/invalid values.
+ */
 export function renderElement(vNode) {
     if (vNode === null || vNode === undefined || typeof vNode === "boolean") return;
     if (typeof vNode === "string" || typeof vNode === "number") return document.createTextNode(String(vNode));
-    if (typeof vNode.tag !== "string") return console.warn("Invalid vNode: missing or invalid 'tag' property", vNode);
+    if (typeof vNode.tag !== "string") {
+        console.warn("Invalid vNode: missing or invalid 'tag' property", vNode);
+        return null;
+    }
 
     const { tag, props, children } = vNode;
 
     if (props?.lazy === true) return createLazyPlaceholder(vNode);
-    if (props.lazy !== undefined && typeof props.lazy !== "boolean") console.warn(`Invalid lazy: expected boolean, got ${typeof props.lazy}`);
+    if (props.lazy !== undefined && typeof props.lazy !== "boolean") {
+        console.warn(`Invalid lazy: expected boolean, got ${typeof props.lazy}`);
+        return null;
+    }
 
     const element = document.createElement(tag);
 
@@ -58,6 +84,10 @@ function renderChildren(element, children) {
 }
 
 // WeakMap to associate handlers with elements without polluting the DOM (Prevents memory leaks and automatically removes unreferenced keys)
+/**
+ * Delegated event handlers associated with DOM elements.
+ * @type {WeakMap<HTMLElement, Object<string, { handler: Function, options: Object }>>}
+ */
 export const delegatedHandlersMap = new WeakMap();
 
 function attachEventListener(element, props, key, value) {
