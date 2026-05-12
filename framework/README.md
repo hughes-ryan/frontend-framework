@@ -19,6 +19,7 @@ dot-js is a frontend framework that speeds up the development of interactive, us
   - [Performance Optimization](#performance-optimization)
 - [Best Practices](#best-practices)
 - [Example Project](#example-project)
+- [JSDoc Annotation](#jsdoc-annotation)
 
 ## Architecture
 
@@ -281,7 +282,7 @@ navigate("/about");
 
 #### Route-based Rendering
 
-Applications can render different UI based on `window.location.pathname`.
+Applications can render different UI based on `globalThis.location.pathname`.
 
 ```js
 import { resolveRoute } from "../framework/index.js";
@@ -530,5 +531,5 @@ Run the example project with a local development server to explore the framework
 All functions that the user will interact with have been annotated with JSDocs. When hovering over the function name in your IDE, you will see a description of the function's usage and its required parameters.
 
 ## Contributors
-- [Bacon Chan](https://github.com/chanbacon)<br>
+- [Bacon Chan](https://github.com/chanbacon)
 - [Ryan Hughes](https://github.com/hughes-ryan)
