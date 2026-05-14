@@ -1,4 +1,5 @@
-import { createElement, rerender } from "../index.js";
+import { createElement } from "./createElement.js";
+import { rerender } from "./render.js";
 
 let routes = null;
 let NotFoundComponent = null;

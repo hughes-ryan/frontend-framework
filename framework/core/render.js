@@ -1,4 +1,5 @@
 import { mount } from "./mount.js";
+
 let savedApp = null;
 let savedRoot = null;
 
@@ -14,9 +15,9 @@ let savedRoot = null;
  * @returns {void}
  */
 export function setRenderContext(app, root) {
-    savedApp = app;
-    savedRoot = root;
-    initLazyObserver();
+  savedApp = app;
+  savedRoot = root;
+  initLazyObserver();
 }
 
 /**
@@ -24,12 +25,12 @@ export function setRenderContext(app, root) {
  * @returns {void}
  */
 export function rerender() {
-    if (lazyObserver) {
-        lazyObserver.disconnect();
-    }
-    savedRoot.innerHTML = "";
-    mount(savedApp(), savedRoot);
-    initLazyObserver();
+  if (lazyObserver) {
+    lazyObserver.disconnect();
+  }
+  savedRoot.innerHTML = "";
+  mount(savedApp(), savedRoot);
+  initLazyObserver();
 }
 
 /**
@@ -38,26 +39,28 @@ export function rerender() {
  * @returns {Node | null} A DOM node, or `undefined` for nullish/invalid values.
  */
 export function renderElement(vNode) {
-    if (vNode === null || vNode === undefined || typeof vNode === "boolean") return;
-    if (typeof vNode === "string" || typeof vNode === "number") return document.createTextNode(String(vNode));
-    if (typeof vNode.tag !== "string") {
-        console.warn("Invalid vNode: missing or invalid 'tag' property", vNode);
-        return null;
-    }
+  if (vNode === null || vNode === undefined || typeof vNode === "boolean")
+    return;
+  if (typeof vNode === "string" || typeof vNode === "number")
+    return document.createTextNode(String(vNode));
+  if (typeof vNode.tag !== "string") {
+    console.warn("Invalid vNode: missing or invalid 'tag' property", vNode);
+    return null;
+  }
 
-    const { tag, props, children } = vNode;
+  const { tag, props, children } = vNode;
 
-    if (props?.lazy === true) return createLazyPlaceholder(vNode);
-    if (props.lazy !== undefined && typeof props.lazy !== "boolean") {
-        console.warn(`Invalid lazy: expected boolean, got ${typeof props.lazy}`);
-        return null;
-    }
+  if (props?.lazy === true) return createLazyPlaceholder(vNode);
+  if (props.lazy !== undefined && typeof props.lazy !== "boolean") {
+    console.warn(`Invalid lazy: expected boolean, got ${typeof props.lazy}`);
+    return null;
+  }
 
-    const element = document.createElement(tag);
+  const element = document.createElement(tag);
 
-    if (props) handleProps(element, props);
-    if (children) renderChildren(element, children);
-    return element;
+  if (props) handleProps(element, props);
+  if (children) renderChildren(element, children);
+  return element;
 }
 
 function handleProps(element, props) {
@@ -74,13 +77,13 @@ function handleProps(element, props) {
 }
 
 function renderChildren(element, children) {
-    const documentFragment = document.createDocumentFragment();
-    // for...of instead of forEach for iterable objects such as NodeLists (also ensures the order of child elements remains the same)
-    for (const child of children) {
-        const childElement = renderElement(child);
-        if (childElement) documentFragment.appendChild(childElement);
-    }
-    element.appendChild(documentFragment);
+  const documentFragment = document.createDocumentFragment();
+  // for...of instead of forEach for iterable objects such as NodeLists (also ensures the order of child elements remains the same)
+  for (const child of children) {
+    const childElement = renderElement(child);
+    if (childElement) documentFragment.appendChild(childElement);
+  }
+  element.appendChild(documentFragment);
 }
 
 // WeakMap to associate handlers with elements without polluting the DOM (Prevents memory leaks and automatically removes unreferenced keys)
@@ -137,40 +140,43 @@ function attachEventListener(element, props, key, value) {
 }
 
 function createLazyPlaceholder(vNode) {
-    // creates and observes a DOM element that contains reference to the original vNode (for rendering)
-    const domNode = document.createElement(vNode.tag);
-    domNode.__vNode = {...vNode, props: {...vNode.props, lazy: false}};
-    domNode.style.opacity = "0"
+  // creates and observes a DOM element that contains reference to the original vNode (for rendering)
+  const domNode = document.createElement(vNode.tag);
+  domNode.__vNode = { ...vNode, props: { ...vNode.props, lazy: false } };
+  domNode.style.opacity = "0";
 
-    // observer the "lazy" node
-    lazyObserver.observe(domNode);
+  // observer the "lazy" node
+  lazyObserver.observe(domNode);
 
-    // observes "lazy" children of the observed node
-    if (vNode.children) {
-        for (const child of vNode.children) {
-            const childDomNode = renderElement(child);
-            if (childDomNode) domNode.appendChild(childDomNode);
-        }
+  // observes "lazy" children of the observed node
+  if (vNode.children) {
+    for (const child of vNode.children) {
+      const childDomNode = renderElement(child);
+      if (childDomNode) domNode.appendChild(childDomNode);
     }
-    return domNode;
+  }
+  return domNode;
 }
 
 // create IntersectionObserver instance
 let lazyObserver = null;
 function initLazyObserver() {
-    if (lazyObserver) return;
-    lazyObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                // renders the element using the vNode reference
-                entry.target.replaceWith(renderElement(entry.target.__vNode));
-                // stop observing once rendered (cleanup)
-                lazyObserver.unobserve(entry.target);
-            }
-        });
-    }, {
-        root: null, //viewport default
-        rootMargin: "0px",
-        threshold: 0.01
-    });
+  if (lazyObserver) return;
+  lazyObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          // renders the element using the vNode reference
+          entry.target.replaceWith(renderElement(entry.target.__vNode));
+          // stop observing once rendered (cleanup)
+          lazyObserver.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      root: null, //viewport default
+      rootMargin: "0px",
+      threshold: 0.01,
+    },
+  );
 }
