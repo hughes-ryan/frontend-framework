@@ -11,35 +11,35 @@ import { initRouter } from "./router.js";
  * @return {Promise<void>}
  */
 export async function init(App, rootElement, options = {}) {
-    setRenderContext(App, rootElement);
+  setRenderContext(App, rootElement);
 
-    if (options.routes) {
-        initRouter(options.routes, options.routesOptions);
-    }
+  if (options.routes) {
+    initRouter(options.routes, options.routesOptions);
+  }
 
+  rerender();
+
+  globalThis.addEventListener("popstate", async () => {
     rerender();
+  });
 
-    globalThis.addEventListener("popstate", async () => {
-        rerender();
+  const eventTypes = ["click", "input", "change", "submit"];
+  for (const eventType of eventTypes) {
+    rootElement.addEventListener(eventType, (e) => {
+      let element = e.target;
+      while (element && element !== rootElement) {
+        if (delegatedHandlersMap.has(element)) {
+          const handlers = delegatedHandlersMap.get(element);
+          if (handlers[eventType]) {
+            const { handler, options } = handlers[eventType];
+            if (options.preventDefault) e.preventDefault();
+            if (options.stopPropagation) e.stopPropagation();
+            handler(e);
+            return;
+          }
+        }
+        element = element.parentElement;
+      }
     });
-
-    const eventTypes = ["click", "input", "change", "submit"];
-    for (const eventType of eventTypes) {
-        rootElement.addEventListener(eventType, (e) => {
-            let element = e.target;
-            while (element && element !== rootElement) {
-                if (delegatedHandlersMap.has(element)) {
-                    const handlers = delegatedHandlersMap.get(element);
-                    if (handlers[eventType]) {
-                        const {handler, options} = handlers[eventType];
-                        if (options.preventDefault) e.preventDefault();
-                        if (options.stopPropagation) e.stopPropagation();
-                        handler(e);
-                        return;
-                    }
-                }
-                element = element.parentElement;
-            }
-        });
-    }
+  }
 }
