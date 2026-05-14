@@ -20,6 +20,7 @@ dot-js is a frontend framework that speeds up the development of interactive, us
 - [Best Practices](#best-practices)
 - [Example Project](#example-project)
 - [JSDoc Annotation](#jsdoc-annotation)
+- [Contributors](#contributors)
 
 ## Architecture
 
@@ -56,7 +57,7 @@ The application returns virtual nodes, which are transformed into real DOM nodes
 ### Reusability
 
 - Components or logic can be reused with different inputs
-- For example, flexible, input-driven building block (e.g. `createElement`) allows users to construct reusable components tailored to their applications
+- For example, flexible, input-driven building block (e.g. `createElement`) can be reused by users to construct components tailored to their applications
 
 ### Flexibility
 
@@ -83,23 +84,30 @@ Use the `framework/` directory inside your project and adjust import paths accor
 
 ## Public API
 
-The framework features are exported through `index.js`.
+The following framework features are exported through `index.js`. Usage of features are explained in the [Features](#features) section.
 
 ```js
 import {
-  init,
+  apiDelete,
+  apiGet,
+  apiPatch,
+  apiPost,
   createElement,
-  setState,
+  debounce,
   getState,
+  init,
+  initRuoter,
   navigate,
+  rerender,
+  resolveRoute,
+  setInitialState,
+  setState,
 } from "../framework/index.js";
 ```
 
 ## Getting Started
 
-### Step 1: Project Structure
-
-Create the following structure:
+### Step 1: Create the following project structure
 
 ```text
 project-name/
@@ -150,6 +158,8 @@ Open `index.html` using a local development server (e.g. Live Server in VS Code)
 
 Use `init(App, rootElement)` to start the application.
 
+##### Example
+
 ```js
 init(App, document.getElementById("root"));
 ```
@@ -160,7 +170,7 @@ init(App, document.getElementById("root"));
 During initialization, the framework:
 
 - stores the application render context
-- mounts the initial UI
+- mounts and renders the initial UI
 - attaches delegated event listeners to the root element
 - listens for `popstate` events to support browser navigation
 
@@ -171,6 +181,8 @@ The framework uses a virtual node system to describe the UI.
 #### Creating elements
 
 `createElement(tag, props, ...children)` returns a virtual node that represents a DOM element:
+
+##### Example
 
 ```js
 const element = createElement(
@@ -184,6 +196,8 @@ const element = createElement(
 - `props` is an object of attributes or event handlers
 - `children` are nested elements or text
   - `children` can be strings, numbers or other virutal nodes:
+
+##### Example
 
 ```js
 const element = createElement(
@@ -204,9 +218,7 @@ The rendering system:
 - attaches rendered nodes to the application root
 - rebuilds the UIs during rerenders
 
-`rerender()` clears and rebuilds the UI.
-
-Rerenders occur automatically when application state or routes change.
+Rerender occurs automatically when application state or routes change.
 
 The rendering system supports multiple virutal node types:
 
@@ -215,6 +227,8 @@ The rendering system supports multiple virutal node types:
 - object virtual nodes are rendered as DOM elements
 
 Properties beginning with `on` are treated as event handlers, while others are rendered as standard HTML attributes
+
+##### Example
 
 ```js
 const element = createElement(
@@ -232,6 +246,8 @@ The framework provides a global in-memory state system for sharing data across c
 
 Use `setInitialState(initalState)` to define the initial application state.
 
+##### Example
+
 ```js
 setInitialState({ count: 0 });
 ```
@@ -239,6 +255,8 @@ setInitialState({ count: 0 });
 #### Accessing state
 
 Use `getState()` to retrieve the current state.
+
+##### Example
 
 ```js
 const state = getState();
@@ -248,11 +266,15 @@ const state = getState();
 
 Use `setState(update)` to update the application state
 
+##### Example
+
 ```js
 setState({ count: 1 });
 ```
 
 `setState(update)` also supports functional updates using the previous state.
+
+##### Example
 
 ```js
 setState((prev) => ({
@@ -260,7 +282,7 @@ setState((prev) => ({
 }));
 ```
 
-State updates automatically trigger `rerender()` to refresh the UI.
+State updates automatically trigger rerender to refresh the UI.
 
 #### Shared State
 
@@ -274,15 +296,19 @@ The framework provides a lightweight routing system based on the browser History
 
 Use `navigate(path)` to change the current route programmatically.
 
+##### Example
+
 ```js
 navigate("/about");
 ```
 
-`navigate(path)` updates the browser URL using `history.pushState()` and triggers `rerender()`.
+`navigate(path)` updates the browser URL and triggers rerender.
 
 #### Route-based Rendering
 
-Applications can render different UI based on `globalThis.location.pathname`.
+Applications can render different UI using `resolveRoute()` if routes are provided as the third parameter in `init()`:
+
+##### Example
 
 ```js
 import { resolveRoute } from "../framework/index.js";
@@ -292,20 +318,20 @@ import { NotFound } from "./pages/NotFound.js";
 
 const rootElement = document.getElementById("root");
 
-// resolvePath renders the current route based on globalThis.location.pathname.
+// resolveRoute renders the current route based on globalThis.location.pathname.
 function App() {
   return resolveRoute();
 }
 
-// init() take routes in it's options
+// init() take routes in its options
 init(App, rootElement, {
   routes: {
     "/": Home,
-    "/project/:id": Project
+    "/project/:id": Project,
   },
   routesOptions: {
-    notFoundComponent: NotFound
-  }
+    notFoundComponent: NotFound,
+  },
 });
 ```
 
@@ -316,6 +342,8 @@ The framework listens for `popstate` event to support browser back and forward n
 ### Event Handling
 
 The framework supports both direct and delegated event handling. Event handlers are registered through properties beginning with `on`.
+
+##### Example
 
 ```js
 const element = createElement(
@@ -332,6 +360,8 @@ By default, event listeners are attached directly to the rendered element.
 #### Delegated Event Handling
 
 Event handling can optionally be delegated to parent elements.
+
+##### Example
 
 ```js
 const element = createElement(
@@ -360,6 +390,8 @@ Supported delegated events include:
 
 Event behaviours can be customized using `[eventName]Options`.
 
+##### Example
+
 ```js
 const element = createElement("form", {
   onSubmit: handleSubmit,
@@ -375,6 +407,8 @@ Supported options:
 - `preventDefault`
 - `stopPropagation`
 
+Both options are `false` by default.
+
 ### HTTP Requests
 
 The framework provides helper methods for making HTTP requests to external APIs.
@@ -387,11 +421,15 @@ Supported request methods:
 
 #### GET Request
 
+##### Example
+
 ```js
 const users = await apiGet("/api/users/");
 ```
 
 #### POST Request
+
+##### Example
 
 ```js
 await apiPost("/api/users", {
@@ -401,6 +439,8 @@ await apiPost("/api/users", {
 
 #### Patch Request
 
+##### Example
+
 ```js
 await apiPatch("/api/users/1", {
   name: "Jane",
@@ -408,6 +448,8 @@ await apiPatch("/api/users/1", {
 ```
 
 #### Delete Request
+
+##### Example
 
 ```js
 await apiDelete("/api/users/1");
@@ -418,6 +460,7 @@ These utilities simplify communication with remote APIs and allow applications t
 ### Performance Optimization
 
 #### Debounce
+
 The framework includes a `debounce(fn, delay)` utility to improve performance during high-frequency events.
 Debouncing delays function execution until a specified period has passed without additional calls.
 This is useful for:
@@ -442,19 +485,18 @@ const element = createElement("input", {
 In this example, the handler only executes after the user stops typing for 300ms, reducing unnecessary function executions during rapid fire events.
 
 #### Lazy Rendering
-As part of the createElement function, if `lazy` is passed as a prop and set to `true`, the component will be rendered lazily.<br>
+
+As part of the `createElement` function, if `lazy` is passed as a prop and set to `true`, the component will be rendered lazily.<br>
 This is done using an IntersectionObserver that watches for lazy components.<br>
 Once a component enters the viewport, the component will then be rendered rather than the moment the page is opened.
 
 ##### Example
+
 ```js
-const element = createElement(
-  "li",
-  { lazy: true },
-  "Dropdown Option",
-);
+const element = createElement("li", { lazy: true }, "Dropdown Option");
 ```
-Lazy rendering is useful when you have a lot of components that are not initially visible on the page. Such as a dropdown with a lot of options.<br>
+
+Lazy rendering is useful when you have a lot of components that are not initially visible on the page, such as a dropdown with a lot of options.<br>
 This helps reduce loading times and bandwidth for the page as only the initial required elements are rendered.
 
 ## Best Practices
@@ -462,6 +504,8 @@ This helps reduce loading times and bandwidth for the page as only the initial r
 ### Keep Components Pure
 
 Components should return UI based only on application state and input values. Avoid directly manipulating the DOM inside components or event handlers.
+
+##### Example
 
 ```js
 function Counter() {
@@ -472,7 +516,9 @@ function Counter() {
 
 ### Split Large UI Trees into Components
 
-Use reusable component functions to organize complex structure. This could help reduce the visual complexity of reading through a large object with many nested objects
+Use reusable component functions to organize complex structure. This could help reduce the visual complexity of reading through a large object with many nested objects.
+
+##### Example
 
 ```js
 const parent = createElement(
@@ -488,6 +534,8 @@ const parent = createElement(
 
 When new state depends on previous state, use functional updates.
 
+##### Example
+
 ```js
 setState((prev) => ({
   count: prev.count + 1,
@@ -499,6 +547,8 @@ This ensures state updates remain predictable.
 ### Use Debouncing for High-Frequency Events
 
 Use `debounce` for events that fire rapidly, such as search input or window resizing.
+
+##### Example
 
 ```js
 const handleInput = debounce((e) => {
@@ -525,11 +575,17 @@ The repository includes an example application in the `example/` directory demon
 - form handling
 - debouncing
 
-Run the example project with a local development server to explore the framework features in practice.
+To start the server, navigate to `example/` and run:
+
+```bash
+node server.js
+```
 
 ## JSDoc Annotation
+
 All functions that the user will interact with have been annotated with JSDocs. When hovering over the function name in your IDE, you will see a description of the function's usage and its required parameters.
 
 ## Contributors
+
 - [Bacon Chan](https://github.com/chanbacon)
 - [Ryan Hughes](https://github.com/hughes-ryan)
