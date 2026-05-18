@@ -140,7 +140,7 @@ The `framework/` directory contains the dot-js framework source code.
 import { init, createElement } from "../framework/index.js";
 
 function App() {
-  return createElement("h1", null, "Hello World");
+  return createElement("h1", {}, "Hello World");
 }
 
 init(App, document.getElementById("root"));
