@@ -129,7 +129,7 @@ The `framework/` directory contains the dot-js framework source code.
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/main.js"></script>
+    <script type="module" src="./main.js"></script>
   </body>
 </html>
 ```
